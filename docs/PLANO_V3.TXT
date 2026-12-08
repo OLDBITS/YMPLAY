@@ -1,0 +1,62 @@
+YMPLAY - PLANO DA V3: EFEITOS (Digidrum, SID voice, Sinus-SID, Sync-Buzzer)   2026-11-02   [PLANO; nada implementado]
+==============================================================================================================
+Fonte da codificacao: pagina de Arnaud Carre (autor do formato), lida em espelho (YM3456) em 2026-11-02. A pagina oxg.free.fr que eu tinha lido NAO traz os bits.
+Os bits abaixo foram CONFERIDOS contra os dados do corpus (ver AJUSTES Y16); onde so a pagina afirma, esta marcado.
+
+1. CODIFICACAO (quadro de 16 registradores; r14/r15 sao os "registradores virtuais")
+   YM6 (pagina + dados): 2 efeitos por quadro, genericos.
+     efeito 1: r1 bits 5-4 = voz (0 nenhuma, 1 A, 2 B, 3 C); r1 bits 7-6 = tipo (0 SID voice, 1 Digidrum, 2 Sinus-SID, 3 Sync-Buzzer);
+               prediv do timer = r6 bits 7-5; contagem do timer = r14.
+     efeito 2: o mesmo com r3 (voz/tipo), r8 bits 7-5 (prediv) e r15 (contagem).
+     SID voice: VMAX = bits 3-0 do registrador de volume da voz do efeito; Digidrum: numero da amostra = bits 4-0 desse volume;
+     Sync-Buzzer: formato do envelope = bits 3-0 desse volume; Sinus-SID: tabela de 8 volumes (a pagina da a funcao sinVolBuild).
+   YM5 (herda o layout do YM4; a pagina NAO afirma, os DADOS confirmam): 1 SID + 1 Digidrum por quadro, fixos.
+     SID ("timer synth", TS): r1 bits 5-4 = voz, r1 bit 6 = REINICIO do timer, VMAX = r5 bits 7-4, prediv = r6 bits 7-5, contagem = r14.
+     Digidrum (DD): r3 bits 5-4 = voz, numero da amostra = bits 4-0 do volume da voz (r8/r9/r10), prediv = r8 bits 7-5, contagem = r15.
+   Timer (MFP do Atari): clock 2 457 600 Hz; prediv 1..7 = divisor 4, 10, 16, 50, 64, 100, 200 (0 = timer parado); freq = 2457600 / (divisor * contagem).
+   Atributos: bit 0 intercalado, bit 1 amostras de digidrum COM SINAL, bit 2 amostras JA em 4 bits (os dados confirmam o bit 2: 81 arquivos, todos os bytes <= 15).
+   Amostras de digidrum: LWORD tamanho + bytes (8 bits, ou 4 bits por byte se atributo bit 2).
+
+2. USO REAL NO CORPUS (7501 YM5/YM6 intercalados; efeito "valido" = voz ativa + timer rodando + amostra existente)
+   Com algum quadro de efeito valido: 479 arquivos (6,4%); com efeito em >=10% dos quadros: 265 (3,5%).
+     SID voice: 223 arquivos (YM5 56 + YM6 167)   Digidrum: 256 (YM5 199 + YM6 57)   Sinus-SID: 53 (YM6)   Sync-Buzzer: 6 (YM6)
+   Frequencia do timer: SID quase sempre 100 Hz - 2 kHz; Sinus-SID 1 - 4 kHz; Sync-Buzzer 40 - 1 kHz; DIGIDRUM 4 - 8 kHz na imensa maioria (alguns 8 - 32 kHz).
+   Amostras: 267 arquivos, 1288 amostras, 668 KB no total, maior 4231 B.
+   MIXER nos quadros validos: SID voice tem o TOM LIGADO em 96-99,7% (o efeito CORTA o tom da voz: modulacao); Sinus-SID e Digidrum do YM6
+     tem a voz sem tom e sem ruido em 98-99,8% (volume usado como DAC); Digidrum do YM5: 61% sem tom, 39% com tom.
+   CONSEQUENCIA: o atalho "SID = gerador de tom do PSG na frequencia timer/2" NAO reproduz o efeito (so a altura aproximada; o timbre muda).
+
+3. O QUE A CPU DO MSX PODE FAZER (o timer do Atari gera interrupcoes de 100 Hz a 8 kHz; o MSX so tem a do VDP, 50/60 Hz)
+   - Medido: play_frame completo (leitura + reescala 32 bits + escrita no PSG) = 8,5 ms/quadro (leitura sozinha 2,3 ms): ~42% da CPU a 50 quadros/s.
+   - Digidrum a 6 kHz = um tick a cada ~167 us (~600 ciclos de Z80 a 3,58 MHz); cada tick: ler a amostra, converter para volume 0-15, OUT no PSG (~100-150 ciclos).
+     Se o quadro de 8,5 ms rodar de uma vez, a amostra fica muda esse tempo. Solucao: FATIAR o trabalho do quadro entre os ticks (maquina de estados), ou
+     tornar o play_frame bem mais rapido (alvo <= 3 ms) antes.
+   - SID voice exato = alternar o volume da voz entre 0 e VMAX a cada tick (100 Hz - 2 kHz) com o tom da voz rodando: mesmo agendador de ticks do digidrum.
+   - SID/Sinus APROXIMADOS (sem agendador): trocar o tom da voz por um tom na frequencia do timer (altura certa, timbre simplificado).
+   - Sync-Buzzer: so 6 arquivos; reiniciar o envelope (escrever r13) no ritmo do timer; ignorar ou aproximar.
+
+4. ETAPAS PROPOSTAS (cada uma com criterio de "pronto" MEDIDO; o som e julgado pelo usuario)
+   V3.0  Acelerar o play_frame (reescala sem multiplicacao de 32 bits, leitura mais barata). Pronto = mesmos registradores no PSG (comparacao com o PC em
+         todos os quadros de varios arquivos) e custo <= 3 ms/quadro medido no openMSX. Beneficia TODAS as musicas.
+   V3.1  Decodificar os efeitos por quadro (YM5 e YM6) no Z80. Pronto = hash dos eventos de efeito igual ao calculado no PC (modo /T).
+   V3.2  SID voice e Sinus-SID APROXIMADOS por tom (altura certa). Pronto = registradores esperados no PSG (comparados com o PC); usuario ouve.
+         (Opcional depois: SID exato com o agendador da V3.3.)
+   V3.3  Digidrum: guardar as amostras na mapper, converter 4/8 bits para volumes 0-15, copiar a amostra a tocar para a RAM baixa, agendador de ticks
+         com o trabalho do quadro fatiado. Pronto = trace das escritas no PSG (relogio emulado) mostra os valores da amostra na taxa certa (+- 1 tick)
+         enquanto os quadros seguem a 50/60 Hz; usuario ouve. RISCO ALTO.
+   V3.4  Sync-Buzzer (so se sobrar vontade: 6 arquivos).
+   Ordem por valor (arquivos): Digidrum 256, SID 223, Sinus 53, Sync 6; ordem por custo: V3.0 -> V3.1 -> V3.2 -> V3.3.
+
+5. DECISOES DO USUARIO (padrao marcado)
+   (a) Aceitar SID/Sinus APROXIMADOS (altura certa, timbre simplificado) na V3.2, e exato so depois?  [padrao: sim]
+   (b) Digidrum e caro (agendador + quadro fatiado) e atinge 3,4% das musicas: fazer na V3.3 mesmo assim?  [padrao: sim, depois de V3.0-V3.2]
+6. NAO VERIFICADO: altura do SID (assumi timer/2 por analogia; so o ouvido confirma); como o YM5 trata R1 b7 e R3 b7-6; efeito continua ou para quando a voz volta a 0
+   (assumi: so vale nos quadros com voz ativa); sinais de "parada" (prediv=0, ~0,1-1% dos quadros validos); desempenho em MSX real.
+
+ATUALIZACAO 2026-11-02 (V3.0 feita, ver AJUSTES Y17): play_frame = 2,5-3,3 ms/quadro em musicas reais (13-16% da CPU a 50 quadros/s) contra 8,5 ms (42%). Orcamento para os efeitos: ~16,7 ms por quadro livres, mas fatiados entre os ticks do timer. Candidata em candidata\; release V2.4 inalterada. Proximo: V3.1 (decodificar os efeitos no Z80).
+
+ATUALIZACAO 2026-11-02 (V3.1 feita, ver AJUSTES Y20): efeitos decodificados no Z80, hash igual ao PC (YM5 SID/digidrum; YM6 SID/digidrum/Sinus/Sync). Proximo: V3.2 = SID e Sinus-SID APROXIMADOS (altura certa, timbre simplificado) - muda o som, precisa do ouvido do usuario.
+
+ATUALIZACAO 2026-11-02 (V3.2 feita, ver AJUSTES Y21): SID e Sinus-SID aproximados por tom (altura), candidata em candidata\V32; aguardando o ouvido do usuario. Proximo: V3.3 digidrum (exige liberar memoria: folga de 1126 B; amostras na mapper, buffer de reproducao, agendador de ticks com o quadro fatiado).
+
+ATUALIZACAO 2026-11-02 (V3.3 feita, ver AJUSTES Y23-Y24): digidrum tocando em modo de varredura (sem interrupcoes), buracos de ~17% do tempo; candidata em candidata\V33; release = V3.2. Falta so o Sync-Buzzer (6 arquivos), se valer a pena, e o ouvido do usuario.

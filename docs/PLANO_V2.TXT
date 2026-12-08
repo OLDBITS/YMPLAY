@@ -1,0 +1,64 @@
+YMPLAY - PLANO DA V2 (descompactador lh5 + dados na mapper)   2026-11-02   [PLANO; nada implementado; so com "processar"]
+=====================================================================================================================
+Base medida: AJUSTES Y08 (corpus: 99,3% dos .ym em lh5 nivel 0; descompactado mediana 75 KB, p95 264 KB, max 1,28 MB; so 29% cabe em 40 KB).
+Base de codigo ja testada: C:\FTP\UFTP\SRC\MAPPER.MAC (EXTBIO D=4 E=2 -> ALL_SEG, FRE_SEG, GET_P2, PUT_P2; leitura de arquivo direto no segmento).
+
+1. MAPA DE MEMORIA
+   - Paginas 0 e 1 (0100h-7FFFh, ~31,7 KB): codigo + tabelas do lh5 + janela de 8 KB + buffers. Medir no mapa do ligador antes de fechar.
+   - Pagina 2 (8000h-BFFFh): JANELA da mapper. O segmento entra nela so durante a copia (DI), como no UFTP. NADA do programa pode ficar nela
+     (o buffer de 40 KB da V1 em 2000h-BD00h sai). Pagina 3: pilha do DOS (conferir SP >= C000h na partida; senao recusar).
+   - Musica inteira descompactada em segmentos de 16 KB da mapper primaria (musica de 1,28 MB = 79 segmentos). openMSX (ram1mb): 57 livres = ~912 KB;
+     Expert 3 (4 MB): sobra. [57 vem de CLAUDE.md, medido antes; reconferir com mpini().]
+   - Estimativa de RAM no .COM (a medir): c_table 4096 palavras (8 KB, se tabela de 12 bits) + left/right 2x1019 palavras (4 KB) + janela 8 KB
+     + codigo ~6-8 KB + 14 buffers de plano de 64 B (~0,9 KB) = ~28-30 KB. APERTADO; se estourar, usar tabela menor (9 bits) com busca na arvore.
+
+2. LEITURA DE QUADROS (substitui o acesso direto da V1)
+   - O formato e intercalado: o byte do registrador r do quadro f esta em r*N + f. Em vez de saltar na mapper 14 vezes por quadro:
+     14 CURSORES (um por registrador), cada um com um buffer de 64 B lido do segmento em blocos. Um bloco serve 64 quadros (~1,3 s a 50 Hz),
+     logo ~14 copias de 64 B a cada 64 quadros: custo desprezivel (estimativa: ~1,5 ms por 256 B, ver MAPPER_ESTUDO).
+   - Bloco que cruza fronteira de segmento = duas copias. Volta ao quadro de loop = reposicionar os 14 cursores.
+   - Entrada de dados continua so r0..r13 (r14/r15 ignorados na V2; V3 os usa).
+
+3. DESCOMPACTADOR lh5 (escrito do zero, decisao Y04d)
+   - Parametros do formato (de memoria; CONFERIR contra o gabarito antes de afirmar): janela 8 KB (13 bits), Huffman dinamico por bloco com tres tabelas
+     (literais+comprimentos, posicao, e a tabela de comprimentos das tabelas), comprimento minimo 3, maximo 256.
+   - Saida: janela circular de 8 KB na TPA; a cada 256 B (ou mais) vai para o segmento corrente. Entrada: leitura do .ym por FCB em buffer pequeno
+     (FCB funciona no DOS 1 e 2; a leitura direta no segmento so serviria a arquivo sem compactacao).
+   - Cabecalho LHA nivel 0: [0] tamanho, [1] soma, [2..6] metodo, [7..10] compactado, [11..14] original (little endian), ... CRC16 do original logo apos o nome.
+     Usar o CRC16 como prova de que o descompactado esta certo, tambem no MSX.
+   - Velocidade: NAO MEDIDA. Em SDCC/Z80 3,58 MHz a descompactacao de 75 KB (mediana) pode levar varios segundos; mostrar contador de progresso.
+
+4. ETAPAS (cada uma com criterio de pronto MEDIDO)
+   V2.0 camada de mapper (portar MAPPER.MAC para sdasz80 + wrappers C). Teste no openMSX: reservar, escrever padrao em 3 segmentos, ler de volta,
+        liberar; imprimir total/livres. Pronto = padrao identico e livres = esperado.
+   V2.1 leitor de quadros (cursores) + carga de YM6 SEM compactacao direto nos segmentos. Pronto = check_real.ps1 igual ao de hoje (Loader.ym)
+        e um YM6 sintetico de ~300 KB (gen_ym.ps1 com mais quadros) que cruza varios segmentos, com amostras do PSG no conjunto esperado.
+   V2.2 lh5 num programa de teste separado (EXP): descompacta arquivo para segmentos, compara o CRC16 com o do cabecalho e imprime tempo (JIFFY).
+        Gabarito no PC: 7-Zip (instalado) extrai os mesmos .ym para comparar byte a byte. Pronto = 100% de CRC certo em ~100 arquivos de tamanhos
+        espalhados pelos percentis.
+   V2.3 integracao: YMPLAY le .ym compactado ou nao, toca. Pronto = som e registradores iguais ao do arquivo extraido pelo 7-Zip.
+   V2.4 lote no openMSX: maior numero possivel de arquivos do corpus (nomes 8.3 numerados, mapa so local), "throttle off", relatorio:
+        CRC ok/falha, tempo de carga por tamanho, quantos nao cabem na mapper. Pronto = tabela medida; falhas investigadas uma a uma.
+
+5. ANTES DE CODIFICAR (leitura de fonte; nada a baixar por mim)
+   a) Contar no PC, com o 7-Zip, o ID e o numero de quadros dos descompactados (YM2/3/3b/4/5/6/MIX/YMT) => decide se YM5/YM3 precisam de suporte.
+      Dos 57 YM5 puros os campos batem com os do YM6, mas isso e INDICIO, nao confirmacao: a pagina da especificacao so descreve o YM6.
+   b) Formatos antigos (YM2-YM5): a pagina diz que estao obsoletos e remete ao autor. Fonte alternativa = codigo do ST-Sound; so baixo com sua permissao.
+   c) Resolver os pontos de Y05/Y07 (ordem r11/r12, bit 0) achando no corpus uma musica que use envelope e comparando YM5/YM6 tocados.
+
+6. FORA DA V2: efeitos (V3), YM3/YM4/MIX/YMT sem prova de volume no corpus, 128K (o usuario nao tem; DOS 2 + mapper sao exigidos, com aviso claro).
+
+7. PADROES ADOTADOS (trocaveis): exige MSX-DOS 2/Nextor com mapper; versao da V1 (YM6 puro em 40 KB) fica como esta ate a V2 passar; V2 e uma release nova
+   e a V1 vira .R01 so depois de voce avaliar a V2.
+
+ATUALIZACAO 2026-11-02 (V2.0 medida, ver AJUSTES Y10): copia de 256 B pela mapper = ~2,15 ms (nao 1,5 ms); escalonar a recarga dos 14 cursores (cursor k recarrega em quadro mod 64 = 4k) e medir o custo de 64 B antes de fixar o bloco.
+
+ATUALIZACAO 2026-11-02 (V2.1 medida, ver AJUSTES Y11): leitor de 14 cursores verificado por hash em 3 arquivos (ate 47 segmentos). Reader ~2,3 ms/quadro no laco de teste. V2.2 (lh5) e o proximo.
+
+ATUALIZACAO 2026-11-02 (V2.2 medida, ver AJUSTES Y12): lh5 provado (PC 8156/8157; Z80 42/42 validos). Velocidade ~5,8 KB/s -> mediana 13 s de carga; o maximo cabivel ~160 s (estimado). RAM: lh5 usa 22,7 KB de dados + 6,8 KB de codigo; juntar ao tocador estoura 32 KB -> reduzir LH5_CTB ou separar. Decisoes da V2.3: (1) otimizar o decodificador (leitura de bits em assembly?) antes ou depois de integrar; (2) como caber na memoria.
+
+ATUALIZACAO 2026-11-02 (V2.3 integrada, ver AJUSTES Y13): YMPLAY2 toca YM5/YM6 em LHA ou sem compactacao; ritmo medido 50 quadros/s; lh5 ~8 KB/s apos usar unsigned int. Falta (V2.4): lote maior no openMSX, YM3/YM3b, nao intercalados, laco/fim da musica, efeitos (V3).
+
+ATUALIZACAO 2026-11-02 (Y14): release criada; efeitos aparecem em ~30% do corpus; YM3/YM3b = 5,8% ainda nao tocam. Candidatos ao proximo passo: (A) YM3/YM3b (formato simples; verificar por tamanho e plausibilidade nos dados do corpus; sem fonte externa), (B) V3 efeitos (precisa da codificacao de r1/r3/r5/r6/r8-r10/r14/r15: fonte externa a ler, permissao do usuario), (C) lote maior no openMSX, laco/fim da musica.
+
+ATUALIZACAO 2026-11-02 (V2.4, ver AJUSTES Y15): YM3/YM3b tocam (formato derivado dos dados), laco verificado, ritmo refinado 49,94 quadros/s (50/60 da taxa real do VDP). Cobertura ~97,8% dos LHA. Falta: efeitos (V3, precisa da doc), YM2/MIX/YMT, nao intercalados, laco/fim em YM5/6 na execucao, MSX real.

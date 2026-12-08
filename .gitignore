@@ -1,0 +1,40 @@
+# YMPLAY - o que NAO vai para o GitHub
+
+# musicas (.YM, .ay, .wav) - muitas sao de terceiros
+*.YM
+*.ym
+*.ay
+*.AY
+*.wav
+*.WAV
+YM files/
+
+# experimentos e testes locais
+EXP*/
+teste/
+transporte/
+
+# saida de build (locais)
+build/
+*.done
+*.rel
+*.asm
+*.lst
+*.sym
+*.map
+*.ihx
+*.noi
+
+# videos, imagens de terceiros e arquivos de captura
+*.mp4
+*.MP4
+*.jpg
+*.jpeg
+*.png
+*.bmp
+
+# imagens de disco e configuracoes pessoais
+*.dsk
+*.cfg
+*.CFG
+uftp.cfg

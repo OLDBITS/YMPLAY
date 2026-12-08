@@ -1,0 +1,17 @@
+NOTAS: MIX1 e YMT1/YMT2 (pesquisa de 2026-11-06; FONTE = codigo do StSound, fork epsilon537, branch boxlambda: Ymload.cpp e YmMusic.cpp; lido por um subagente, NAO conferido por mim em arquivo real; nada implementado)
+
+Tudo BIG-ENDIAN (origem 68000). Os arquivos podem vir comprimidos em LHA (lh5), como YM5/YM6.
+
+MIX1 (so amostras, SEM registradores do AY, SEM chip; mono)
+- 0 "MIX1"; 4 "LeOnArD!"; 12 u32 flags (bit0 = amostras ja com sinal; se 0, o StSound faz XOR 0x80); 16 u32 sampleSize; 20 u32 nbMixBlock;
+  24 nbMixBlock x 12 B: u32 sampleStart, u32 sampleLength, u16 nbRepeat, u16 replayFreq; depois 3 textos NUL (nome, autor, comentario); depois sampleSize B de PCM 8 bits.
+- Toca: cada bloco, nbRepeat vezes (limite 32), a replayFreq Hz, um apos o outro; no fim volta ao bloco 0 (laco = musica inteira).
+
+YMT1 / YMT2 (tracker de amostras, SEM AY; nbVoice vozes)
+- 0 "YMT1"/"YMT2"; 4 "LeOnArD!"; 12 u16 nbVoice; 14 u16 playerRate (ticks/s); 16 u32 nbFrame; 20 u32 loopFrame (lido e NAO usado: o laco volta ao quadro 0); 24 u16 nbDrum; 26 u32 flags (bit0 = dados intercalados por plano; YMT2: bits 28..31 = deslocamento de frequencia); 3 textos NUL.
+- Tabela de amostras: YMT1 = u16 size + bytes; YMT2 = u16 size, u16 repLen, u16 flag + bytes. Sem sinal, 0x80 = silencio.
+- Trilha: nbFrame x nbVoice x 4 B: noteOn (0xFF = nada, senao indice da amostra), volume (bits 0..5 = 0..63; bit 6 = laco), freqHigh, freqLow (taxa em Hz; 0 = para a voz). Um tick por quadro; sem efeitos.
+- Mistura: soma das vozes, cada uma a 1/nbVoice da escala; interpolacao linear; laco = os ULTIMOS repLen bytes.
+
+Para o MSX2 (do relatorio do subagente; so ideia): o gargalo nao e o parser, e a SAIDA DE PCM (PSG como DAC de 4 bits ou o OPL4). Reescrever em inteiros (o original usa double no YMT). O OPL4 ja toca amostras no /O.
+YM2!: so se sabe que existe ("MADMAX"); layout nao encontrado. YM4!: OPL4 do OCP nao toca; Leonard documenta (obsoleto).

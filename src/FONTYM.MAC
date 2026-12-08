@@ -1,0 +1,87 @@
+; FONTYM.MAC - fontes proprias do YMSXTARI (Ajustes #84/#87/#89/#93)
+;
+; Cada bloco = 10 bytes: BLOCO DA TELA (0 = linhas 0..7, 1 = linhas 8..15, 2 = linhas 16..23 do modo "1.5"), CODIGO e as 8 LINHAS do glifo
+;   (linha de cima primeiro; bit 7 = pixel da esquerda; 1 = cor da letra, 0 = fundo). Um (bloco, codigo) so pode aparecer uma vez.
+;   O numero de blocos e contado pelo montador (fntym_n): nao ha contador para atualizar.
+; ENDERECO: ao contrario do FONT.MAC do MIDPLAY4 (SCREEN 0: R#4 * 800h = 1000h em 80 colunas), aqui a tabela de padroes e a do modo 1.5:
+;   VRAM = bloco * 0800h + codigo * 8 (0000h, 0800h, 1000h).
+; QUANDO E USADO: fntym_set e chamada uma vez em scr_open, depois de os 3 blocos receberem a fonte e as cores iniciais.
+; ORIGEM DOS DADOS: ROM da Sanyo PHC-70FD2 (BIOS principal, CGTBL em 1BBFh): codigos 13h, 14h e 16h..1Bh (box de linha simples do MSX, iguais em todos os MSX)
+;   e o F0h INTERNACIONAL (tres barras) da ROM do C-BIOS MSX2 BR (a Sanyo japonesa tem kana nesse codigo). O F0h nao foi conferido contra ROM comercial.
+;   Os 32 glifos C0h..DFh do Ajuste #84 ficam em FONTYM_C0DF.MAC (referencia, nao montado).
+;
+	.module	fontym
+	.globl	_fntym_set
+	.globl	_vw_blk
+	.globl	_vw_addr
+	.globl	_vw_src
+	.globl	_vw_n
+
+	.area	_CODE
+; void fntym_set(void): grava todos os blocos de fntym_tab na VRAM
+_fntym_set::
+	ld	b,#fntym_n
+	ld	hl,#fntym_tab
+fy1:	push	bc
+	ld	c,(hl)			; bloco da tela
+	inc	hl
+	ld	a,(hl)			; codigo do caractere
+	inc	hl
+	push	hl			; -> suas 8 linhas
+	ld	e,a
+	ld	d,#0
+	ex	de,hl
+	add	hl,hl
+	add	hl,hl
+	add	hl,hl			; codigo * 8
+	ld	a,c
+	add	a,a
+	add	a,a
+	add	a,a			; bloco * 8 = bloco * 0800h no byte alto
+	add	a,h
+	ld	h,a
+	ld	(_vw_addr),hl
+	pop	hl
+	push	hl
+	ld	(_vw_src),hl
+	ld	hl,#8
+	ld	(_vw_n),hl
+	call	_vw_blk
+	pop	hl
+	ld	de,#8
+	add	hl,de			; proximo bloco
+	pop	bc
+	djnz	fy1
+	ret
+
+fntym_tab:
+; ---- bloco 1 (linhas 8..15 = o BOX de VOICES/LEVEL): codigos 16..23 ----
+; 16: canto superior esquerdo (ROM 18h)
+	.db	1, 16
+	.db	0x00, 0x00, 0x00, 0x1F, 0x10, 0x10, 0x10, 0x10
+; 17: canto superior direito (ROM 19h)
+	.db	1, 17
+	.db	0x00, 0x00, 0x00, 0xF0, 0x10, 0x10, 0x10, 0x10
+; 18: canto inferior esquerdo (ROM 1Ah)
+	.db	1, 18
+	.db	0x10, 0x10, 0x10, 0x1F, 0x00, 0x00, 0x00, 0x00
+; 19: canto inferior direito (ROM 1Bh)
+	.db	1, 19
+	.db	0x10, 0x10, 0x10, 0xF0, 0x00, 0x00, 0x00, 0x00
+; 20: horizontal (ROM 17h)
+	.db	1, 20
+	.db	0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00
+; 21: vertical (ROM 16h)
+	.db	1, 21
+	.db	0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10
+; 22: T com o braco para a esquerda, fecha o titulo pela esquerda (ROM 13h)
+	.db	1, 22
+	.db	0x10, 0x10, 0x10, 0xF0, 0x10, 0x10, 0x10, 0x10
+; 23: T com o braco para a direita, fecha o titulo pela direita (ROM 14h)
+	.db	1, 23
+	.db	0x10, 0x10, 0x10, 0x1F, 0x10, 0x10, 0x10, 0x10
+; ---- bloco 2 (linhas 16..23): F0h INTERNACIONAL (tres barras), enche a linha depois de PLAYLIST ----
+	.db	2, 0xF0
+	.db	0x00, 0xF8, 0x00, 0xF8, 0x00, 0xF8, 0x00, 0x00
+fntym_end:
+fntym_n = (fntym_end - fntym_tab) / 10

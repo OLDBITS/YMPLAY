@@ -1,0 +1,5 @@
+CANDIDATA V3.0 (2026-11-02) - ainda NAO avaliada pelo usuario; a release continua sendo a V2.4 (pasta release).
+YMPLAY2.COM = V2.4 + play_frame acelerado (tabelas de nibble para a reescala, memoria por slot, recarga incremental dos cursores, escrita no PSG em asm).
+Mesmos registradores no PSG (provado em AJUSTES Y17); custo ~2,5-3,3 ms por quadro em musicas reais (era ~8,5 ms; 15 ms com clock < 1,79 MHz).
+Novo limite: musicas com mais de 65535 quadros sao recusadas. Build de producao: build.ps1 -Prog ymplay2 -NoTest.
+Para trocar a release depois que o usuario avaliar: copiar para release\ guardando a atual como .R03.

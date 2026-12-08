@@ -1,0 +1,28 @@
+YMPLAY - release de 2026-11-02
+==============================
+YMPLAY2.COM   producao atual: V3.4. Toca arquivos .ym (formato do ST-Sound) no PSG interno do MSX2.
+YMPLAY2.R05   V3.2 anterior | .R04 V3.0 | .R03 V2.4 | .R02 V2.3 | YMPLAY.R01 = V1 (so YM6 sem compactacao, ate ~40 KB, roda no DOS 1).
+
+USO:   YMPLAY2 arquivo.ym [/N] [/C] [/S] [/50|/60]      (qualquer tecla para)
+  /N      desliga os efeitos (SID, Sinus-SID, digidrum): util para comparar de ouvido
+  /S      mostra tambem banner completo, Frames/Video e Effects (omitidos por padrao)
+/C      depois de descompactar, confere o CRC16 do cabecalho LHA (lento)
+  /50 /60 forca a frequencia de video (o padrao le o VDP)
+REQUISITOS: MSX2 com MSX-DOS 2 ou Nextor com mapper; PSG interno (portas A0h/A1h); VDP em 98h/99h.
+
+FORMATOS:  YM3, YM3b, YM5 e YM6 (sem compactacao ou em LHA lh5, cabecalho nivel 0), intercalados.
+  Cobertura medida no corpus de teste (8157 arquivos LHA): YM5+YM6 intercalados 7505 + YM3/YM3b 475 = 97,8%.
+  Nao toca: YM2, MIX, YMT, YM5/YM6 nao intercalados, musicas com mais de 65535 quadros.
+  YM3/YM3b: o formato nao traz clock nem frequencia; o programa assume 2 MHz e 50 Hz.
+
+EFEITOS (Atari ST):
+  SID voice e Sinus-SID: APROXIMADOS (a altura certa; o timbre e simplificado).
+  Digidrum: toca as amostras (4 ou 8 bits convertidas para volume do PSG), com buracos de ~17% do tempo na amostra
+  (chiado de 50 Hz); em musicas com digidrum o programa roda sem interrupcoes.
+  Sync-Buzzer (6 arquivos no corpus): sem som.
+
+DESEMPENHO MEDIDO (openMSX, Sanyo + Nextor): descompacta a ~8 KB/s (arquivo de 75 KB: ~10 s antes de tocar); o trabalho por quadro
+  custa ~2,5-3,3 ms (13-16% da CPU a 50 quadros/s); o tempo da musica acompanha a taxa real do VDP (49,9 quadros/s num NTSC de 59,92 Hz).
+NAO MEDIDO: MSX real (a temporizacao do digidrum assume 1 espera de M1 por instrucao, como no openMSX).
+Registro completo das decisoes e medidas: ..\AJUSTES.TXT (Y00 em diante).
+

@@ -1,0 +1,32 @@
+﻿ACORDO DO OPL4 NO YMSXTARI  (escrito em 06-Nov-2026 13:12; so palavras do usuario; qualquer mudanca aqui so por ordem dele)
+==========================================================================================================
+
+1) O QUE O USUARIO DEFINIU (06-nov; versao final de 06-Nov 14:38; so palavras dele)
+   * Sem parametro : musica pelo PSG; havendo OPL4, os digidrums pelo OPL4, juntos com a musica; sem OPL4, os digidrums tambem pelo PSG.
+   * /O            : musica E digidrums juntos, SO no OPL4, com o PSG mudo.
+   * /?            : ajuda rapida.
+   * /P            : NAO EXISTE (removido: ficaria redundante com o sem parametro).
+2) COMO O USUARIO OUVE (restricao fisica, Expert 3 real)
+   * Liga a mao UMA saida por vez aos alto-falantes: a do PSG OU a do OPL4/MoonSound.
+   * Por isso /O tem de dar a musica INTEIRA so pelo OPL4. Um modo que divide o som entre PSG e OPL4 nao serve na saida do OPL4.
+   * No openMSX tudo sai misturado: o teste de aceite do /O e 'set PSG_volume 0' (a musica inteira continua) e depois 'set PSG_volume 75'.
+
+3) O QUE EXISTE HOJE (C37, YMSXTARI.COM 43833 B; na imagem do usuario ainda a C36 ate o 'Fechei')
+   * Sem parametro: como definido acima.   * /O: PROTOTIPO: musica (envelope por quadro) e digidrum so pelo OPL4, PSG mudo; aceite medido com PSG_volume 0.
+   * /P digitado: ignorado.   * Pilha = a da C27 (224 B direto / 256 B BROWSE). Folga de codigo: 4551 B.
+4) O QUE FALTA
+   * O motor do /O: converter os registradores do AY de cada quadro (tons, ruido, volume, envelope, efeitos, digidrum) em canais do OPL4, PSG mudo.
+   * Primeiro passo proposto (SO COM O 'PROCESSAR' DO USUARIO): EXP07 = sonda de viabilidade (um .YM sem efeitos, so OPL4, PSG mudo) para ouvir e medir a CPU por quadro.
+   * Nao sei ainda: a qualidade do som, a CPU por quadro, se o codigo cabe (folga da C34 = 6310 B).
+
+5) O QUE JA FOI MEDIDO E SE APROVEITA (Y170..Y214)
+   * OPL4 no Expert 3 real: portas, ID, SRAM (MoonSound 1 MB / WozBlaster 2 MB), timer 1 ~80,4 us por contagem, IRQ do timer chega a CPU, o timer mascarado nao gera flag no real (no openMSX gera).
+   * Carga de amostra com laco na SRAM, tom por F-number/oitava, volume por TL, key-on/off, pan, mistura F8h/F9h; timer 1 por interrupcao sem perda ate 160 us.
+   * Pilha: locais de main() ficam na pilha durante a musica (C32 gastou os 272 B do real); todo codigo de partida vai em funcao a parte.
+
+6) REGRAS PARA O ASSISTENTE
+   * Nao acrescentar qualificadores ao que o usuario pediu e nao declarar limites como 'combinado'.
+   * Diante de 'ainda faz X?', 'e so Z?': devolver em UMA frase o que ele esperava e confirmar ANTES de descrever o codigo ou construir.
+   * Antes de construir algo do OPL4, dizer em uma frase o que vai sair pelo OPL4 e por onde o usuario vai ouvir.
+   * Toda candidata: teste de pilha (TopSim D806, histograma) e bateria antes de entregar.
+   * Resposta sempre com data e hora.

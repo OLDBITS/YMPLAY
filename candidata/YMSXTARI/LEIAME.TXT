@@ -1,0 +1,34 @@
+YMSXTARI V4.0 (candidata 5 = candidata 4 + #23 unidades; antigas: YMSXTARI.C02, .C03, .C04) - tocador de .ym (YM3/YM3b/YM5/YM6) para MSX2 com tela em SCREEN 1, navegador de pastas e lista de reproducao
+=========================================================================================================================================
+Arquivo: YMSXTARI.COM (36465 bytes; a candidata 1 ficou em YMSXTARI.C01). A V3.4 (YMPLAY2.COM, linha de comando) NAO foi alterada e continua sendo a release.
+
+REQUISITOS
+- MSX2 ou superior com mapper, MSX-DOS 2 ou Nextor. O BROWSE precisa de NEXTOR (le os nomes longos nos setores do diretorio pela funcao _RDDRV 73h)
+  e de uma unidade FAT16 (setores de 512 B). Em outra unidade o programa avisa "FAT16 volume required.".
+- Topo da TPA em 0006h >= D700h (no openMSX com Nextor 2.1.1 e 4 MB: D806h). Senao: "TPA too small.".
+
+USO
+  YMSXTARI               abre o BROWSE na pasta atual
+  YMSXTARI arquivo.ym    toca direto esse arquivo (sem BROWSE); com a tecla F4 ou ESC volta ao DOS
+
+BROWSE (lista de pastas e arquivos .YM; o nome LONGO e mostrado quando existe, senao o 8.3; pastas em amarelo)
+  setas cima/baixo   move o cursor (repete se segurar)     setas esquerda/direita   pagina acima / abaixo
+  ENTER numa pasta   entra na pasta                          BS   sobe uma pasta
+  SPACE              marca/desmarca o arquivo (entra/sai da lista de reproducao) e desce o cursor
+  F1 ou ENTER num arquivo   toca: os marcados (na ordem em que foram marcados) ou, se nada esta marcado, so o arquivo sob o cursor
+  F2 (ALL)           marca todos os arquivos da janela visivel (nao o diretorio inteiro)
+  F3 (NONE)          limpa a lista de reproducao inteira
+  BS na raiz / <DRIVES> (1a linha da raiz): lista de unidades A: ..; ENTER numa unidade a abre (so FAT16; senao: 'Drive not readable')
+  F4 (QUIT)          sai para o DOS (a lista e descartada: nao e gravada em disco)
+
+PLAYER (fundo PRETO; relogio grande, barra de progresso, titulo/autor/comentario do YM, 'espectro' das 3 vozes e medidores A/B/C, lista com a musica atual)
+  SPACE pausa/continua      seta esquerda/direita   faixa anterior / proxima      S = SHF (aleatorio)      R = REP (repete a lista)   [rotulos SHF e REP invertidos, com uma bolinha: cheia = ligado, vazia = desligado]
+  F4 ou ESC          volta ao BROWSE (tambem DURANTE a descompactacao/carga e durante a mensagem de erro: aborta a faixa)
+  Se uma faixa da lista nao toca, a mensagem de erro fica 3 s; se TODAS as faixas seguidas falharem a lista para e volta ao BROWSE.
+  Ao acabar uma musica toca a proxima; a ultima volta ao BROWSE (com REP volta a primeira). Lista de 1 musica toca em laco (como a V3.4).
+
+ONDE ESTAO AS DECISOES, MEDIDAS E SUPOSICOES: AJUSTES.TXT, entradas Y36 a Y42.
+O QUE NAO FOI MEDIDO: o SOM (so o usuario ouve), tudo num MSX real (so no openMSX), tecla F2/F3 em pastas com mais de 19 arquivos.
+
+LIMITES: 700 entradas por pasta, 255 itens na lista, 16 pastas diferentes na lista, nomes exibidos cortados em 30 caracteres, caracteres fora do ASCII
+viram '?'. O 'espectro' NAO e FFT: 24 colunas por altura da nota (2 por oitava), altura = volume.

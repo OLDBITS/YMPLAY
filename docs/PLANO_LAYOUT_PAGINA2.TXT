@@ -1,0 +1,88 @@
+PLANO_LAYOUT_PAGINA2.TXT - usar a pagina 2 (8000h-BFFFh) para CODIGO do YMSXTARI
+Projeto: PROJETOS\YMPLAY | Autor do plano: sessao de 2026-11-03 | STATUS: EXECUTADO em 2026-11-03 (candidata 18); resultados no fim do documento e em AJUSTES.TXT Y115
+Mensagens e textos dos programas em ingles; este documento em portugues.
+
+1. OBJETIVO
+   Hoje a imagem do YMSXTARI tem de terminar abaixo de 7F00h (folga: 114 B na candidata 16, 160 B na 17). Isso e uma ESCOLHA do projeto, nao uma regra do MSX
+   (ver 2). Objetivo: deixar o CODIGO crescer ate perto de BFFFh (~+11 KB de codigo) sem mudar nada que o usuario ve, e depois poder desfazer remendos
+   (buffers espalhados na pagina 3) se quiser.
+
+2. FATOS (com a fonte; [L] lido, [M] medido)
+   a) [L] MSX_memory_architecture.pdf, pag. 32-33: RD_SEG e WR_SEG trocam o segmento da PAGINA 2 por dentro e exigem a PILHA fora da pagina 2.
+   b) [L] mesma obra, pag. 38-43: existem PUT_P0/P1/P2 e GET_P0/P1/P2; PUT_P3 nao faz nada (a pagina 3 guarda as rotinas de mapper e a BIOS).
+   c) [L] C:\FTP\MIDPLAY4\_BUILD\MAPPER2.MAC, cabecalho: "The program has more than 32 KB (pages 0, 1 and 2) ... A segment is put in page 2 only during the copy and
+      the original page 2 comes back at once, with interrupts off. So this code and MPBUF must stay OUT of page 2." O MIDPLAY4 chegava a B720h.
+   d) [L] src\mapper.s: mp_rd/mp_wr JA fazem isso (mpmap guarda o segmento atual em mpold com GET_P2, poe o segmento da musica com PUT_P2, copia com LDIR com DI,
+      mpunm restaura). O comentario "codigo e mp_buf abaixo de 8000h" vale so para o CODIGO DE COPIA e para o buffer, nao para o programa todo.
+   e) [M] Teste de viabilidade (rascunho, sem tocar no projeto): religar os mesmos .rel com --data-loc 0x0140 --code-loc 0x3200 funciona no SDCC 4.6.4:
+      DATA fica em 0140h..2D67h (lh5_dtext em 0236h, item em 0199h, tmp64 em 01C5h) e o codigo comeca em 3200h.
+
+3. O QUE PRECISA FICAR FORA DA PAGINA 2 (enquanto a copia acontece)
+   - o codigo de mapper.s (mp_init/alloc/free/rd/wr + mpmap/mpunm)  [LDIR roda com a pagina 2 trocada]
+   - mp_buf (hoje D400h, pagina 3: OK)
+   - a pilha (pagina 3: OK)
+   - todo buffer usado como ORIGEM ou DESTINO de mp_wrs/mp_rdd: lh5_dtext (lh5_out), os buffers dos cursores (mp_rdd em fill/seek), item e tmp64
+     (it_rw/dir_rw), rec do overlay (pagina 3). Se TODA a _DATA ficar abaixo de 8000h, isto vale sozinho.
+   Todo o resto (codigo comum, constantes, strings) pode estar na pagina 2.
+
+4. LAYOUT PROPOSTO (dados primeiro)
+   0100h  crt0 (HEADER) | 0140h..~3100h  _DATA/_BSS/_INITIALIZED (12,2 KB hoje; 0140h + 2FC4h)
+   ~3200h  ARMAZEM DO OVERLAY (4547 B: o build.ps1 grava os bytes do overlay aqui; ovl_unpack copia para C000h)
+   ~4400h  area _MPC = codigo de mapper.s (~400 B) em area propria, base FIXA, para nunca passar de 8000h
+   ~4600h  _CODE (crt0/_HOME/_GSINIT/_INITIALIZER dentro do codigo) ... ate B???h  (margem: nunca encostar em C000h)
+   C000h+  como hoje: overlay do BROWSE / tabelas do lh5 / ENG (D008h..) / ENG2 / ENG3 / mp_buf (D400h) / FMT (D500h) / pilha
+   Capacidade de codigo: 4600h..BFFFh = ~31 KB (hoje 19,4 KB). Ganho ~ +11 KB.
+   Obs.: o arquivo .COM continua com zeros onde ha _DATA (como hoje), e o tamanho do arquivo sobe pouco (o codigo agora e mais comprido que o armazem).
+
+5. MUDANCAS NECESSARIAS (arquivos)
+   build.ps1 (so quando Prog = ymsxtari e -Layout Novo):
+     - --data-loc 0x0140 e --code-loc 0x4600 (valores finais a medir); -Wl-b_MPC=0x4400 (area do mapper).
+     - montagem do .COM: ler o .ihx ate 0xBFFF (hoje 0x7FFF); gravar os bytes do overlay no ARMAZEM (endereco fixo) em vez de 8000h; arquivo = 0100h..fim.
+     - VERIFICACOES com falha (throw): DATA termina antes do armazem; armazem termina antes de _MPC; _MPC termina antes de 8000h; _CODE termina antes de BE00h;
+       mp_buf/lh5_dtext/item/tmp64/cursores + todos os simbolos _mp_* ficam abaixo de 8000h (conferir no .map).
+     - manter -Layout Antigo (o atual) para reproduzir a candidata 17 byte a byte (rollback).
+   src\mapper.s: ".area _CODE" do codigo (nao da _DATA) passa a ".area _MPC"; atualizar o comentario do cabecalho (3).
+   src\dos.s: ovl_unpack le do ARMAZEM (simbolo/constante) em vez de #0x8000.
+   src\ymsxtari.c: main(): "mp_imgend >= 0x7F00" -> teste do novo limite (< BE00h); mensagem "Memory layout unexpected." continua.
+   Cursores/buffers: conferir onde estao os "pb[k]" (reuso de lh5_left) e garantir que ficam na _DATA (baixa).
+   Nada muda em scr.c, browse.c, uifx.s, fastmath.s, vdp.s, FONTYM.MAC (ENG/ENG2/ENG3 continuam na pagina 3: so devolvem folga se um dia forem trazidos de volta).
+
+6. PLANO DE TESTE (em ordem; parar no primeiro defeito)
+   T1  Layout novo SEM mudar o codigo: tudo igual a candidata 17 (telas, BROWSE com BIG de 29 pastas, lista de 2 faixas, digidrum 299/299 a 50 qps, pilha ate D776h,
+       FNIL recusado, F4 aborta, troca de unidade quando houver). Prova que o layout em si nao quebrou nada.
+   T2  PROVA DA PAGINA 2: encher o programa com codigo de enchimento (ex.: 6 KB de funcao inutil) ate o codigo passar de 8000h e repetir T1. O caso critico: lh5_out
+       (rodando na pagina 2) chamando mp_wrs, e fill/seek (pagina 2) chamando mp_rdd, com a pagina 2 trocada so durante o LDIR.
+   T3  Teste de estresse da troca: tocar P001 + D001 em lista, repetir 20 vezes F1/F4; tocar arquivo de 400 KB (FNIL, recusado) e um YM5 grande (descompactacao longa,
+       milhares de chamadas de mp_wrs).
+   T4  openMSX com 128 KB (menos segmentos livres) alem do 1 MB; o programa deve avisar "Not enough mapper memory." como hoje.
+   T5  MSX REAL (Expert 3): o usuario testa a candidata. Risco especifico: slot/ordem da mapper; nenhum diferente do MIDPLAY4 (que ja roda no MSX real com codigo na pagina 2).
+   Remover o enchimento antes de entregar.
+
+7. RISCOS E MITIGACAO
+   R1 Buffer de cursor ou de ldir esquecido na pagina 2 -> leitura/escrita de lixo ou travamento: mitigado pela verificacao do .map (5) e pelo T2.
+   R2 Interrupcao entre mpmap e mpunm: ja evitada (DI); modo de varredura do digidrum mantem mp_noei: igual a hoje.
+   R3 Codigo da pagina 2 chamando a BIOS/BDOS enquanto a pagina 2 esta trocada: nao ocorre (a troca so existe dentro de mp_rd/mp_wr).
+   R4 Overlay (armazem) sobrescrito antes do ovl_unpack: ovl_unpack e a PRIMEIRA instrucao de main (ja e hoje).
+   R5 Regressao silenciosa de temporizacao do digidrum (codigo em outra pagina nao muda ciclos; os LDIR sao os mesmos): conferir 299/299 e a taxa em T1/T2.
+   R6 build.ps1 nao falha em erro de ligacao (licao do projeto): as verificacoes do item 5 sao obrigatorias.
+   Rollback: -Layout Antigo reproduz a candidata 17.
+
+8. DECISOES QUE SAO DO USUARIO
+   D1 Executar agora ou depois dos pendentes (#18, #19, #20, #13, #12)? Sugestao: agora, porque os pendentes que mudam codigo (formatos, efeitos) dependem de memoria.
+   D2 Armazem do overlay no meio da imagem (proposto) ou carregar o overlay de um arquivo .OVL em tempo de execucao (menos memoria desperdicada, mais codigo e um
+      arquivo a mais para copiar ao cartao SD)? Sugestao: armazem na imagem (um arquivo so).
+   D3 Depois do layout novo, trazer de volta para a imagem alguns buffers da pagina 3 (so por simplicidade)? Sugestao: NAO, deixar como esta.
+
+9. ESFORCO ESTIMADO
+   build.ps1 + mapper.s + dos.s + main(): pequenas edicoes; T1..T4 no openMSX: cerca de uma sessao; T5: o usuario.
+
+10. RESULTADO DA EXECUCAO (2026-11-03; D1..D3 = sugestoes aceitas pelo usuario: executar agora, armazem na imagem, nao trazer buffers de volta)
+   - build.ps1 -Layout Novo (PADRAO desde a candidata 18) / -Layout Antigo (reproduz a candidata 17: HASH IDENTICO conferido).
+   - Layout medido: DATA 0140h..2D67h; armazem do overlay 3200h..43C3h; _MPC 4400h..451Bh (codigo de mapper.s + layout.s); CODIGO 4600h..95EBh;
+     folga do codigo ate BE00h: 10261 B (antes: 160 B). Ja ha codigo real na pagina 2: lh5_decode, scr_*, fntym_set, rotinas aritmeticas.
+   - Verificacoes do build (falham o build): sem sobreposicao entre as regioes; _MPC < 8000h; _mp_* < 8000h; lh5_dtext+8192, item e tmp64 < 8000h; codigo < BE00h.
+   - main(): teste de limite por (code_s + code_l) < BE00h (layout.s); layout antigo mantem mp_imgend < 7F00h.
+   - T1 (layout novo, codigo igual): telas do player e do BROWSE normais. T2 (enchimento de 9800 B, -Def PAD=9800: lh5_out, it_rw, dir_rw, play_list e main
+     EM PAGINA 2, codigo de copia em 4485h..44BAh): telas ok, PLAYIS08 na linha 16 amarelo, digidrum D001 298/298 rajadas a 50,05 qps e buracos 19,9%,
+     pilha ate D776h, FNIL recusado, F4 aborta, 20 ciclos de F1/F4 + reproducao final ok. O enchimento (pad_blk) so existe com -Def PAD=n: NUNCA numa candidata.
+   - NAO feito: T4 (mapper de 128 KB) e T5 (MSX real, a cargo do usuario).

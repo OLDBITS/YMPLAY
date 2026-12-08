@@ -1,0 +1,27 @@
+AJUSTES - YMPLAY          versao curta desde 2026-12-04
+Historico completo: AJUSTES_ARQUIVO.TXT -> so consultar (buscar por numero), nao ler inteiro.
+Regra: nada executa sem 'processar'. Novos itens entram NO FIM deste arquivo.
+
+--- CABECALHO ORIGINAL ---
+YMPLAY - AJUSTES (decisoes numeradas; nada e executado antes de "processar")
+
+Y00 (2026-11-02) PROJETO: tocador de arquivos .ym (formato YM do ST-Sound, de Arnaud Carre) no MSX2, tocando no PSG. Primeiro projeto no SDCC (PC), do zero. Fonte do formato: http://leonard.oxg.free.fr/ymformat.html (formato livre segundo a pagina). Nome provisorio YMPLAY.
+Y01 SUPOSICOES (a confirmar pelo usuario): (a) alvo = PSG interno do MSX; (b) etapas: V1 YM6 sem compactacao, sem efeitos, tempo e tom corretos; V2 descompactador LHA (lh5, header nivel 0 com -h0) para .ym reais; V3 efeitos (Digidrum, SID-Voice, Sinus-Sid, Sync-Buzzer) so na medida do possivel; (c) MSX2 com MSX-DOS, saida .COM; (d) compilador SDCC 4.6.4 em C:\SDCC, ver FERRAMENTAS\SDCC.
+Y02 PONTOS TECNICOS conhecidos (da pagina, nao medidos): quadro de 16 bytes (r0..r13 = registradores do YM2149, r14/r15 = dados estendidos); dados intercalados (todos os r0, depois todos os r1...) na maioria dos arquivos; inteiros big endian; cabecalho "YM6!" + "LeOnArD!", clock mestre (Atari 2 MHz; PSG do MSX ~1,79 MHz: reescalar periodos de tom, ruido e envelope), taxa original 50 Hz (MSX NTSC = 60 Hz: relogio proprio), marcador final "End!".
+
+--- ULTIMOS 12 REGISTROS (texto original) ---
+
+Y254 - leitor de bits do lh5 por ponteiro (lh5_lits v3, lh5fast.s)  [PROCESSADO]   backups: EXP14\bak\lh5fast.s.lits_v2, ymsxtari.c.pre_y254
+  - A corrida de literais le direto do buffer de 128 B (inbuf, D107h) com (byte p, deslocamento o), sem fillbuf/lh5_in por simbolo; ao sair, converte de volta para o estado do C (bitbuf/subbitbuf/bitcount/inpos/inrem). Para ANTES de consumir quando nao ha bytes validos para o estado novo, quando S<0 (bits no registro anterior) e quando over>0 (o C ja leu zeros alem do fim; achado por teste: sem isso o ultimo byte saia errado: 241331 de 241332).
+  - CORRETUDE (PCM na SRAM x referencia lh5ref.py, byte a byte): BRAINDAM 241332/241332, ECSTACY 298802/298802, BIRDIES_ 310826/310826.
+  - TEMPO (openMSX, Z80 explicitamente em 3,58 MHz, comando ate o 1o key-on): BRAINDAM 237 -> 153 s; ECSTACY 280 -> 210 s; BIRDIES_ 301 -> 190 s (~35% menos que no inicio).
+
+Y255 - PROMOCAO: EXP14 vira a CANDIDATA C41 (pedido do usuario, 2026-11-07)
+  - candidata\YMSXTARI\YMSXTARI.COM = C41 (53248 B, hash 704A776C5CB9B215; compilada da raiz, data/hora do build na ajuda /?); YMSXTARI.C41 = copia; a C40 continua em YMSXTARI.C40 (44295 B); fontes da C41 em C41_fontes (completo: 35 arquivos); os da C40 completados em C40_fontes (29 arquivos).
+  - src\ e build.ps1 da raiz agora = fontes da C41 (copia de EXP14\src); marcador na tela "C41" e em /? "YMSXTARI C41".
+  - Conteudo novo desde a C40: YMT/MIX1 com /O (overlays na mapper), VU para YMT/MIX1, BROWSE lista .YM/.YMT/.MIX, .YM LHA com MIX1, legendas ESC QUIT/ESC BACK, lh5 acelerado (lh5fast.s), README.TXT em ingles.
+  - Imagem do usuario: so \SDCC\EXP14\YMSXTARI.COM foi trocado (C41). \SDCC\YMSXTARI\YMSXTARI.COM continua a versao antiga (nao tocada).
+  - NAO verificado pelo usuario: o som do MIX1/YMT e o VU na C41 final; pausa/laco e pilha do MIX1 nao medidos.
+
+--- novos itens abaixo ---
+

@@ -1,0 +1,240 @@
+LINHA DO TEMPO DAS SUAS MENSAGENS NESTA CONVERSA (hora local; gerada do registro da sessao)
+Cada linha: data hora | mensagem (cortada em 220 caracteres)
+
+03-Nov 08:31:18 | This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation. <tools-used-before-summary>Agent, AskUserQuestion, Edit, Glob, Grep,
+03-Nov 08:31:57 | Ainda não
+03-Nov 08:32:11 | Quando vc abrir voce fecha
+03-Nov 08:35:30 | Use no HD do open MSX o caminho A:\SDCC\YMSXTARI\ para todas as novas atualizacoes
+03-Nov 08:41:10 | investigue"C:\FTP\MSX2_SDCC\PROJETOS\YMPLAY\teste\corpus\YM Archive [by aldn]\DIGI\ST digits various.ym"
+03-Nov 08:43:27 | processar
+03-Nov 08:46:44 | A falha maior é que ele começa a descompactar e vai por 4min ou mais e eu nao posso parar
+03-Nov 08:47:38 | processar
+03-Nov 08:52:51 | Fechei
+03-Nov 08:55:58 | Quando entro no PLAY ele já esta com em MODO REPEAT, se sim a bolinha nao mostra.
+03-Nov 08:57:46 | Você deveria sinalizar que o REPEAT, eu prefiro LOOP, ja esta ligado.
+03-Nov 08:58:51 | Deixa como REPEAT é muito trabalhoso qualquer mudança aqui
+03-Nov 09:00:21 | colocar o texto "Decrching ..."em verde claro
+03-Nov 09:01:38 | <pasted_content id="db27"> ``` 10 SCREEN 1 : WIDTH 32 20 E = 8192 + INT(97/8) 30 VPOKE E, &HFC: 'texto=15, fundo=12 40 PRINT"Alguns aaaaaaaaaas para o teste" ``` </pasted_content id="db27">
+03-Nov 09:01:54 | ELe coloca cor direto na VRAM
+03-Nov 09:02:10 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\C--FTP-MSX2-SDCC\30857932-0728-43af-8b2f-af584917b381\images\11.gif]
+03-Nov 09:02:19 | Nao esta limitado a 8 caracteres
+03-Nov 09:04:25 | Achei que funcionaria semelhante ao BLINK
+03-Nov 09:06:09 | Tá, como ficou o MODO 1.5?
+03-Nov 09:07:32 | Como se solucionava esse problema no MSX-C 1.2?
+03-Nov 09:12:29 | processar
+03-Nov 09:17:28 | Fechei
+03-Nov 09:18:57 | processar
+03-Nov 09:45:16 | Fechei
+03-Nov 09:52:17 | Vamos criar a versão FONT.MAC para o YMSXTARI, vai ser chamar FONTYM.MAC a redefinição será pegar a matriz de C0h a DFh da tabela INTERNACIONAL e tornar a tabela padrão do YMSXTARI, assim indepenente do MSX funcionará em
+03-Nov 09:57:15 | processar
+03-Nov 10:09:09 | antes de processar vamos criar um BOX com 2 titles para VOICES e LEVELS. mover VOICES 5 posicioes pra direita e LEVEL 4 posicoes pra esquerda. as palavras "VOICES" e "LEVELS" serao os 2 titles dentro dos delimitadorees. 
+03-Nov 10:11:49 | monte uma prévia primeiro ajuda a nao ter enganos.
+03-Nov 10:19:30 | Parei pois tenho uma informação NOVA
+03-Nov 10:20:55 | Na tabela de caracteres do 50h ao 5F são glyphos na ROM para desenho de BOX com linha simples, vamos optar por esses glyphos
+03-Nov 10:27:35 | Está certo
+03-Nov 10:30:25 | Vamos COPIAR o caracter F0h INTERNACIONAL para o mesmo F0h para torna-lo UNIVERSAL. E usa-lo para preencher a linha apos o texto "PLAYLIST"
+03-Nov 10:32:14 | Não vi o BOX VOICES e LEVELS desenhado
+03-Nov 10:33:25 | Lembrando o BOX é montado quando a tela de PLAY surge
+03-Nov 10:34:01 | Vamos deslocar LEVEL 2 posicoes para direita
+03-Nov 10:35:17 | o que são LOW e HIGH?
+03-Nov 10:36:46 | deixaremos assim... pode processar
+03-Nov 10:46:19 | Fechei
+03-Nov 10:48:39 | processar
+03-Nov 10:57:48 | Fechei
+03-Nov 11:01:21 | processar
+03-Nov 11:03:56 | Fechei
+03-Nov 11:09:18 | Preifro AMARELO VIVO0
+03-Nov 11:10:26 | processar
+03-Nov 11:15:30 | Fechei
+03-Nov 11:21:28 | processar
+03-Nov 11:22:39 | #17 digidrum A/B
+03-Nov 11:23:29 | processar
+03-Nov 11:27:28 | Fechei
+03-Nov 11:34:39 | D001.YM não existe na pasta
+03-Nov 11:35:12 | Fechei
+03-Nov 11:41:05 | A
+03-Nov 11:42:44 | os metadados fincam branco normal só o TITLE fica em AMARELO VIVO
+03-Nov 11:43:42 | processar
+03-Nov 11:45:12 | Fechei
+03-Nov 11:49:20 | Podemos colocar toda a linha PLAYLIST EM AZUL CLARO?
+03-Nov 11:50:28 | Aceito a COR 5
+03-Nov 11:54:35 | Fechei
+03-Nov 17:58:14 | A PICO+ tem 2 PSG YM2149 como você se beneficiaria desse hardware.
+03-Nov 18:00:07 | No YMSXTARI voce colocou suporte ao formato AY?
+03-Nov 18:14:54 | Deixa o AY nao vamos focar nele
+03-Nov 18:15:49 | processar
+03-Nov 18:16:31 | Liberar memória
+03-Nov 18:23:33 | Fechei
+03-Nov 18:26:59 | Poderia me explicar o motivo de seus alertas de remanejamento de memoria, se temos memória RAM suficiente, e tamanho do executável?
+03-Nov 18:30:12 | Nos outros projetos voce reportava o limite do tamanho do executável, mas nesse há sempre esse questionamento, o MSX-C 1.2 era mais "confortável"?
+03-Nov 18:35:14 | Sem problemas, era mais como curiosidade e receio da decisão de mudar para o SDCC nao tive a mesma resposta que os outros projetos
+03-Nov 18:38:09 | No MSX Real ao rodar o programa pela primeira vez alguns caracteres entre a 15 e a 18 linhas sao exibidos com a cor azul, amarelo, é aleatoriona tela do BROWSE
+03-Nov 18:38:09 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\12.png]
+03-Nov 19:39:44 | As imagens do Expert3 (MSX Real) com o BUG dos caracteres coloridos na tela BROWSE.
+03-Nov 19:39:44 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\13.jpg] [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-42
+03-Nov 21:01:52 | Voce já leu os PDF MSX Datapack?
+03-Nov 21:03:49 | Estude
+03-Nov 21:08:27 | Planejar layout
+03-Nov 21:11:40 | Executar o plano
+03-Nov 21:30:11 | conseguiria mapear todos esses caracteres para fazer uma font exclusiva pro YMSXTARI?
+03-Nov 21:30:11 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\16.jpg]
+03-Nov 21:34:13 | processar
+03-Nov 21:40:18 | Fechei
+03-Nov 21:41:45 | processar
+03-Nov 21:44:14 | A fonte padrão é 8x8, mas se todos os pixels estiverem acesos quando colocados lada a lado ficaram 'colados' o tamanho ideal é 7x7 para ter o espaçamento.
+03-Nov 21:45:56 | 3, como experimento
+04-Nov 20:10:12 | Try again
+05-Nov 20:05:02 | Try again
+05-Nov 20:09:42 | Manter 5x7
+05-Nov 20:10:26 | Poderia analizar esse desenho que preparei?
+05-Nov 20:10:26 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\17.jpg]
+05-Nov 20:15:49 | 7
+05-Nov 20:17:12 | Faça uma especie de coleção de fontes poderemos usar em projetos futuros, assim não disperdiçamos as outras
+05-Nov 20:20:30 | seguindo nossa ideia de prévias podemos recriar o relógio?
+05-Nov 20:24:05 | me mostre
+05-Nov 20:27:55 | V1 16x24
+05-Nov 20:28:46 | concordo
+05-Nov 20:29:36 | Tenho mais ajuestes
+05-Nov 20:30:56 | Aproximar os LEVEL A B C da borda direita mantendo o espaçamento padrão, e alinha o texto "LEVEL" pra direita tambem.
+05-Nov 20:32:47 | Outra ideia
+05-Nov 20:33:14 | Faça a mesma distancia de VOICES
+05-Nov 20:34:37 | Ajustar
+05-Nov 20:35:16 | junte ABC e suas barras alinhados à direita
+05-Nov 20:37:28 | This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation. <system-reminder> <tools-used-before-summary>Agent, AskUserQuestion,
+05-Nov 20:39:12 | vamos aproxima o TITLE 'LEVEL'o mais próximo possivel ou abreviamos para 'LVL'
+05-Nov 20:40:05 | B LVL
+05-Nov 20:41:14 | vamos colocar um traço sólido na base de cada barra para sinalizar que as lcalizacoes de cada barra
+05-Nov 20:42:12 | todas com 1 px e largura de cada barra
+05-Nov 20:42:52 | processar
+05-Nov 20:50:34 | Voce esqueceu a Y125?
+05-Nov 20:53:06 | uma pequena correção, ":" centralizar entre 00:00.
+05-Nov 20:53:51 | 20 - ok com o ultimo ajueste.
+05-Nov 20:56:23 | Processar
+05-Nov 20:59:29 | Aprovada
+05-Nov 21:01:34 | vamos mover o conjunto ABC uma coluna pra esquerda
+05-Nov 21:03:27 | os textos YMSXTARI, PLAYING 1/1, e BROWSE podem ter as cores invertidas B-F, F-B
+05-Nov 21:04:39 | 1
+05-Nov 21:06:11 | Vamos trocar o ">" da marcação da lista de reprodução pelo glypho de sustenido do player.
+05-Nov 21:07:33 | Desculpe... é o 4Eh da tabela internacional que me referia
+05-Nov 21:08:36 | é uma nota musical
+05-Nov 21:09:34 | O Y142 é esse aqui.
+05-Nov 21:09:34 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\18.png]
+05-Nov 21:11:27 | Me ajude a decidir como usar simbolos VCR para PLAY/PAUSE, PREVIOUS/NEXT track e F4 fica como BACK.
+05-Nov 21:15:04 | 1 - Ação, 2-B, mais pra frente pensamos num pequeno HELP para mostrar as teclas, por enquanto fica intuitivo mesmo.
+05-Nov 21:15:47 | hoje tô inspirado...
+05-Nov 21:17:39 | Vamos eliminar a bolinha, e colocar SHF e REP na cor letras pretas/fundo branco, ao setar o estado elas mudam pra letras brancas com fundo vermelho. se puder fazer prévia eu agradeço.
+05-Nov 21:19:51 | sim, está bom! seria possivel mover paa a mesma linha ajustado pelo lado direito da linha de controle?
+05-Nov 21:20:34 | sim, monte prévia
+05-Nov 21:21:35 | A
+05-Nov 21:23:00 | vamos adicionar às teclas de P para previous e N para next alem das teclas das setas.
+05-Nov 21:23:58 | F4 e ESC tem a mesma função
+05-Nov 21:25:40 | no BROWSE ao selecionar o primeiro arquivo vamos mudar o " >" para "+>", se mandar limpar a lista volta pra " >"
+05-Nov 21:27:02 | processar tudo
+05-Nov 21:33:00 | Aprovada
+05-Nov 21:37:30 | no arquivo CUDDLY_K.YM, STARPAWS.YM só depois de 100% do carregamento ele avisou que não era possivel reproduzir.
+05-Nov 21:47:10 | Tocar YMT1/YMT2 exigiria um motor de tracker novo, que não está no escopo. - Vamos deixar apenas lembrado, para num futuro pensarmos sobre isso
+05-Nov 21:47:35 | processar
+05-Nov 21:52:23 | Investigar
+05-Nov 21:57:28 | Voce deveria me bonificar quando vc tiver que corrigir alguma falha sua. HAHAHAHAHAHA
+05-Nov 21:57:42 | processar
+05-Nov 22:02:33 | Aprovada
+05-Nov 22:03:32 | poxa dectei uma pequena falha, no relogio
+05-Nov 22:04:26 | as extremidade de alguns numeros ficam retos outros apresentam "pontas" que é o correto
+05-Nov 22:04:26 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\19.png]
+05-Nov 22:06:02 | na versão corigido se perdeu alguns pixels e o numero ficou menor
+05-Nov 22:06:42 | processar
+05-Nov 22:08:43 | Fechei
+05-Nov 22:11:50 | ultimo ajustes, prometo
+05-Nov 22:12:11 | vamos colocar letras brancas com fundo magenta
+05-Nov 22:12:11 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\20.png]
+05-Nov 22:14:57 | toda a linha, centralizar "PLAYLIST" e cor letras brancas com fundo azul escuro.
+05-Nov 22:16:05 | toda linha em branco
+05-Nov 22:16:37 | processar
+05-Nov 22:22:35 | Aprovada
+05-Nov 22:23:36 | ok
+05-Nov 23:17:37 | Voltei antes do que desejava
+05-Nov 23:18:46 | Ao executar no MSX Real recebo a mensagem "Memory layout unexpected", rodei C23,C24,C25 e C26 com o mesmo erro.
+05-Nov 23:22:38 | vamos mudar a maquina no OpenMSX para o Expert3
+05-Nov 23:26:44 | Desculpe a maquina correta é CIEL Expert-Turbo
+05-Nov 23:27:37 | Vou rodar
+05-Nov 23:31:46 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\21.webp]
+05-Nov 23:36:12 | Plano A
+05-Nov 23:40:01 | Fechei
+05-Nov 23:41:22 | Vou testar
+05-Nov 23:43:28 | Até a C19 estava funcionando sem problemas no Expert3
+05-Nov 23:45:04 | Nenhuma das situacoes que vc mencionou, eu usei e nada mudou no Expert3
+05-Nov 23:46:18 | C27 - ok
+05-Nov 23:46:41 | Temos 100% de garantia rorou no OpenMSX roda no Real
+05-Nov 23:47:11 | A C26 rodava no Sanyo
+05-Nov 23:48:05 | Verdade
+05-Nov 23:48:30 | O OpenMSX não tem a PICO+ nas suas extensoes
+05-Nov 23:49:07 | sim
+06-Nov 07:21:14 | Quais outros formatos YM o programa poderia suportar?
+06-Nov 00:47:27 | This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation. <system-reminder> <tools-used-before-summary>Agent, AskUserQuestion,
+06-Nov 07:25:09 | Que outro hardware auxiliar poderia melhorar o alcance da reproducao de outros formatos YM?
+06-Nov 07:29:59 | Também tenho esse cartão: https://github.com/RBSC/SFG_Cartridge
+06-Nov 07:32:49 | Qual teria mais recursos a oferecer o OPL4 ou o OPM?
+06-Nov 07:34:26 | processar
+06-Nov 07:36:57 | Vamos focar no OPL4
+06-Nov 07:38:23 | Sim, processar
+06-Nov 07:49:12 | O Expert3 já está com a moounsound
+06-Nov 07:49:35 | Digo, o OpenMSX
+06-Nov 07:50:27 | já está aberto o OpenMSX pode mandar voce mesmo
+06-Nov 07:51:45 | O que aconteceu? Voce já vinha controlando o openMSX desde o inicio.
+06-Nov 07:52:37 | Voce abriu
+06-Nov 07:53:42 | Desculpe, mas até a alguns estante voce mesmo executava o OpenMSX
+06-Nov 07:54:20 | abre
+06-Nov 07:56:45 | Ouvi
+06-Nov 08:02:36 | Vou rodar
+06-Nov 08:09:21 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\22.webp]
+06-Nov 08:11:07 | O mais comum é cartões com 1MB e 2MB
+06-Nov 08:11:35 | processar
+06-Nov 08:15:35 | A primeira imagem era uma Moonsound com 1MB
+06-Nov 08:16:10 | Essa é wozblaster com 2MB, compativel com a Moonsound,
+06-Nov 08:16:10 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\23.webp]
+06-Nov 08:22:36 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\24.webp]
+06-Nov 08:23:46 | Sim, processar
+06-Nov 08:27:50 | Vou rodar
+06-Nov 08:31:41 | [Image: source: C:\Users\nivardo\AppData\Local\Temp\claude\468ffde2f325d8d9\e55e7cec-9471-428a-84ea-569976300560\images\25.webp]
+06-Nov 08:33:21 | sim
+06-Nov 08:35:37 | Sim, processar
+06-Nov 08:58:32 | onde está o D001.YM
+06-Nov 09:05:34 | O do PSG parece melhor, não tenho como comparar com original do Atari ST, mas comparando com o PSG achop que os drums soam muito estranhos mais alto e mais abafado
+06-Nov 09:07:06 | Sim, processar
+06-Nov 09:13:06 | Fechei
+06-Nov 09:20:53 | YMSXOP4
+06-Nov 09:21:46 | Voce perguntou MAIS PERTO não IGUAL.
+06-Nov 09:22:22 | o DRUMS continual altos
+06-Nov 09:24:25 | Estou com o expert3 reproduzindo o mesmo D001.YM e assim consigo comparar
+06-Nov 09:25:35 | no REAL com PSG
+06-Nov 09:26:55 | SIm, o tambor do OPL4 está pelo menos 30% mais alto
+06-Nov 09:27:26 | Sim, processar
+06-Nov 09:31:01 | Fechei
+06-Nov 09:39:55 | YMSXT24.COM
+06-Nov 09:41:05 | soa MUITO próximo
+06-Nov 09:41:33 | Promover a C28
+06-Nov 10:01:08 | A C28 ainda toca com PSG?
+06-Nov 10:03:31 | Quando pensei no OPL4 era expandir a compatibilidade com player para os outros formatos YM
+06-Nov 10:05:03 | estou tendo audio apenas no Canal R
+06-Nov 10:12:22 | Me referi a saida da OPL4
+06-Nov 10:13:20 | Sim, processar
+06-Nov 10:19:36 | Vou rodar
+06-Nov 10:21:41 | a constação de saida em apenas o canal R foi feita no OpenMSX
+06-Nov 10:29:11 | 1 a 4 estao corretos, 1 e 2 - centre, 3 - Left Only, 4-Right Only
+06-Nov 10:34:08 | set PSG_balance -50, resolveu agora a musica toca no CENTRO
+06-Nov 10:34:38 | No PSG: set PSG_balance -50, no OPL4 ja toca no CENTRO
+06-Nov 10:36:12 | 1
+06-Nov 10:41:57 | a ordem de prioridade PSG / OPL4
+06-Nov 10:43:26 | vamos adicionar /P para PSG e /O para OPL4 e /? para um help explicativo rápido.
+06-Nov 10:58:56 | Se for necessario resuminos o help
+06-Nov 11:01:34 | processar e a C30 está aprovada.
+06-Nov 11:04:55 | Fechei
+06-Nov 11:20:37 | YMSXTARI /O deixou de reproduzir na OPL4
+06-Nov 11:31:16 | Eu não explicitei nem nome de pasta e nem nome de arquivo, apena o comando YMSXTARI /O
+06-Nov 11:40:45 | No Expert3 não temos nenhuma reprodução de SOM como antes. No OPENMSX mesmo usando /O e /P nao sei por onde o som esta sendo reproduzido, mas com o "/O" deveria ser reproduzido pela OPL4.
+06-Nov 12:23:31 | Haviamos combinado que /P usaria o PSG e o /O a OPL4, correto?
+06-Nov 12:24:14 | está ai o ERRO! voce concluiu ERRADO
+06-Nov 12:26:17 | Você delimitou que a reprodução da OPL4 seria apenas o digidrum. <pasted_content id="f3f6"> `/P`: o digidrum toca pelo PSG. É o padrão, mesmo com MoonSound instalado. * `/O`: o digidrum toca pelo OPL4 se ele existir, e s
+06-Nov 12:31:03 | <pasted_content id="f3f6"> 1. /P play pelo PSG, caso exista a OPL4 usar o digidrum da OPL4 e reproduzir JUNTOS. 2. /O TUDO pela OPL4, isso já estava definido e funcionava. 3. sem /O ou /P, o PSG é o default. Você deliber
+06-Nov 12:33:53 | Voce continua não entendendo. /O música e digidrum JUNTOS na OPL4.
+06-Nov 12:37:26 | sem um time stamp nas conversas complica

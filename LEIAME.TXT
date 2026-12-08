@@ -1,0 +1,18 @@
+YMPLAY - tocador de .ym (ST-Sound) para MSX2 (PSG interno). Projeto SDCC 4.6.4 (C:\SDCC).
+Estado (2026-11-02): V3.4 na pasta release\ (ver release\LEIAME.TXT). Decisoes e medidas: AJUSTES.TXT (Y00 a Y33). Planos: docs\PLANO_V2.TXT e docs\PLANO_V3.TXT.
+
+src\       fontes: ymplay2.c (tocador), fastmath.s (reescala, leitura dos 14/16 planos, escrita no PSG, laco do digidrum, varredura),
+           mapper.s (mapper do MSX-DOS 2), lh5.c/lh5.h (descompactador LHA lh5, do zero), lh5stub.c, dosio.h, crt0.s; V1: ymplay.c; testes: mptest.c, lhtest.c
+build.ps1  .\build.ps1 -Prog ymplay2 -NoTest   = PRODUCAO (lh5 CTB 9, sem codigo de teste)
+           .\build.ps1 -Prog ymplay2 -NoLha    = VERIFICACAO (com /T /X, sem lh5; so arquivos sem compactacao)
+           .\build.ps1                         = V1 (YMPLAY.COM) ; -Prog mptest | lhtest
+           (CUIDADO: o build.ps1 nao falha se a compilacao falha; ele gera o .COM de um .ihx antigo. Conferir "erros: 0" e remover o .COM antes.)
+release\   YMPLAY2.COM (atual) e as anteriores como .R01 a .R05
+candidata\ versoes ainda nao avaliadas ao ouvido (V32, V33 ja avaliadas)
+teste\     ferramentas: lh5ref.py (lh5 de referencia em Python), lh5host.c (o MESMO lh5.c no PC: corpus todo + estatisticas), check_v21.py (hashes P1-P6
+           contra o PC), check_play.py (amostras do PSG tocando, ritmo, laco, efeitos), check_drum.py (trace do digidrum), run_v23.tcl/run_dtrace.tcl (openMSX),
+           gen_ym.ps1/gen_big.ps1 (arquivos sinteticos). corpus\ = musicas de terceiros (uso local; nao compartilhar).
+Requisitos dos testes: openMSX (Sanyo_PHC-70FD2 + ram1mb + moonsound + SunriseIDE_Nextor), 7-Zip, Python 3.9, gcc (mingw64). Testes numa COPIA da imagem de disco.
+
+
+
